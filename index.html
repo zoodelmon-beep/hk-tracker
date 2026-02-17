@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>HK Fansign Tracker</title>
+<style>
+body {
+    background:#faf7ff;
+    font-family:Arial;
+    text-align:center;
+}
+.card {
+    background:white;
+    padding:20px;
+    margin:20px auto;
+    width:350px;
+    border-radius:10px;
+    box-shadow:0 3px 8px rgba(0,0,0,0.1);
+}
+h1 { color:#65499c; }
+select {
+    padding:8px;
+    font-size:16px;
+}
+.value {
+    font-size:40px;
+    font-weight:bold;
+    margin:20px 0;
+    color:#65499c;
+}
+</style>
+</head>
+<body>
+
+<h1>HK Fansign Sales Tracker</h1>
+
+<div class="card">
+    <select id="memberSelect">
+        <option value="SION">SION</option>
+        <option value="RYO">RYO</option>
+        <option value="SAKUYA">SAKUYA</option>
+        <option value="YUSHI">YUSHI</option>
+        <option value="JAEHEE">JAEHEE</option>
+        <option value="RIKU">RIKU</option>
+    </select>
+
+    <div class="value" id="sales">Loading...</div>
+</div>
+
+<script>
+async function fetchData() {
+    const res = await fetch("/api/sales");
+    const data = await res.json();
+
+    const member = document.getElementById("memberSelect").value;
+
+    if (data[member] !== undefined) {
+        document.getElementById("sales").innerText =
+            data[member] + " 장";
+    }
+}
+
+document.getElementById("memberSelect")
+    .addEventListener("change", fetchData);
+
+fetchData();
+setInterval(fetchData, 5000);
+</script>
+
+</body>
+</html>

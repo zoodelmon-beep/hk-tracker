@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>HK Fansign Tracker</title>
+<style>
+body {
+    font-family: -apple-system, BlinkMacSystemFont;
+    background: #f6f3ff;
+    padding: 20px;
+}
+h1 { color: #65499c; }
+.button-group {
+    margin-bottom: 20px;
+}
+button {
+    padding: 8px 14px;
+    margin-right: 6px;
+    border: none;
+    background: #9575cd;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+button.active {
+    background: #5e35b1;
+}
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.big {
+    font-size: 32px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+.small {
+    margin-top: 10px;
+    color: #666;
+}
+</style>
+</head>
+<body>
+
+<h1>🦦 HK Fansign Sales</h1>
+
+<div class="button-group">
+    <button onclick="selectMember('SION')">SION</button>
+    <button onclick="selectMember('RYO')">RYO</button>
+    <button onclick="selectMember('SAKUYA')">SAKUYA</button>
+    <button onclick="selectMember('YUSHI')">YUSHI</button>
+    <button onclick="selectMember('JAEHEE')">JAEHEE</button>
+    <button onclick="selectMember('RIKU')">RIKU</button>
+</div>
+
+<div class="card">
+    <div>현재 멤버</div>
+    <div class="big" id="memberName">-</div>
+
+    <div style="margin-top:20px;">333 한정 판매량</div>
+    <div class="big" id="limitedSales">0</div>
+
+    <div style="margin-top:20px;">무제한 판매량</div>
+    <div class="big" id="unlimitedSales">0</div>
+
+    <div class="small" id="updatedAt"></div>
+</div>
+
+<script>
+let currentMember = "SION";
+let intervalId = null;
+
+function selectMember(name){
+    currentMember = name;
+
+    document.querySelectorAll("button").forEach(btn=>{
+        btn.classList.remove("active");
+        if(btn.innerText === name) btn.classList.add("active");
+    });
+
+    fetchData();
+}
+
+async function fetchData(){
+
+    const proxyUrl = "https://api.allorigins.win/raw?url=";
+    const targetUrl = encodeURIComponent(
+        "https://kms.kmstation.net/prodInfo?prodId=3961"
+    );
+
+    try {
+        const res = await fetch(proxyUrl + targetUrl);
+        const data = await res.json();
+
+        const skuList = data.skuList;
+
+        const limited = skuList.find(s =>
+            s.skuName.includes("前2000张") &&
+            s.skuName.includes(currentMember)
+        );
+
+        const unlimited = skuList.find(s =>
+            !s.skuName.includes("前2000张") &&
+            s.skuName.includes(currentMember)
+        );
+
+        let limitedSales = 333 - limited.stocks;
+        if(limitedSales < 0) limitedSales = 0;
+
+        let unlimitedSales = 99999 - unlimited.stocks;
+        if(unlimitedSales < 0) unlimitedSales = 0;
+
+        document.getElementById("memberName").innerText = currentMember;
+        document.getElementById("limitedSales").innerText = limitedSales;
+        document.getElementById("unlimitedSales").innerText = unlimitedSales;
+        document.getElementById("updatedAt").innerText =
+            "마지막 업데이트: " + new Date().toLocaleTimeString();
+
+    } catch (e) {
+        console.log("에러:", e);
+    }
+}
+
+function startAutoRefresh(){
+    if(intervalId) clearInterval(intervalId);
+    intervalId = setInterval(fetchData, 3000);
+}
+
+selectMember("SION");
+startAutoRefresh();
+</script>
+
+</body>
+</html>
+
